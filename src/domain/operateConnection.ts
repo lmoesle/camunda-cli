@@ -48,3 +48,11 @@ export function operateConnection(profile: Profile, operation: string): OperateC
         : profile.audience !== undefined || saas ? required(profile.audience, 'audience', operation) : undefined;
     return { operateUrl, oAuthUrl, clientId, clientSecret, audience };
 }
+
+/** Strip the optional API version suffix without discarding proxy/cluster paths. */
+export function operateUiRoot(operateUrl: string): string {
+    const { origin, pathname } = new URL(operateUrl);
+    // Trim only the original trailing slashes. A slash before the API suffix
+    // is part of the prefix and must survive joining the next path segment.
+    return `${origin}${pathname.replace(/\/+$/, '').replace(/\/v1$/, '')}`;
+}

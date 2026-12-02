@@ -18,6 +18,13 @@ export type { QueriedProcessInstance, ProcessInstanceVariable, ProcessInstanceQu
 export type { GetProcessInstancesCommand, GetProcessInstancesInPort } from './application/ports/in/getProcessInstancesInPort';
 export type { ProcessInstanceSearchOutPort } from './application/ports/out/processInstanceSearchOutPort';
 export type { ShowProcessInstancesOutPort } from './application/ports/out/showProcessInstancesOutPort';
+export { DuplicatesUseCase } from './application/usecases/duplicatesUseCase';
+export { AxiosDuplicatesAdapter } from './adapter/out/axiosDuplicatesAdapter';
+export { ConsoleDuplicatesPresenter } from './adapter/out/consoleDuplicatesPresenter';
+export type { DuplicateGroup, ScopedVariables } from './domain/duplicates';
+export type { DuplicatesCommand, DuplicatesInPort } from './application/ports/in/duplicatesInPort';
+export type { DuplicatesOutPort, DuplicatesSession } from './application/ports/out/duplicatesOutPort';
+export type { ShowDuplicatesOutPort } from './application/ports/out/showDuplicatesOutPort';
 export { AddVariablesUseCase } from './application/usecases/addVariablesUseCase';
 export { AxiosAddVariablesAdapter } from './adapter/out/axiosAddVariablesAdapter';
 export { ConsoleAddVariablesPresenter } from './adapter/out/consoleAddVariablesPresenter';

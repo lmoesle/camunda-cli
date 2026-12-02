@@ -211,6 +211,18 @@ describe('Operate read-only discovery', () => {
         expect(post).toHaveBeenCalledTimes(3);
     });
 
+    test.each(['null', '[]', '"dummy-private-token"', 'true', '1', '{}', '{"access_token":42}'])(
+        'reports invalid OAuth shape/token %s as authentication failure before discovery', async (body) => {
+            const { adapter, post } = mockAdapter();
+            post.mockResolvedValueOnce({ status: 200, data: body });
+            const result = adapter.discover(connection);
+            await expect(result).rejects.toThrow('OAuth authentication returned an invalid access_token.');
+            await expect(result).rejects.not.toThrow(/dummy-private-token|indexing/i);
+            await expect(result).rejects.not.toHaveProperty('cause');
+            expect(post.mock.calls.map(([url]) => url)).toEqual([connection.oAuthUrl]);
+        },
+    );
+
     test.each(['auth', 'api', 'malformed', 'token', 'redirect'])('redacts %s failures including nested causes', async (stage) => {
         const { adapter, post } = mockAdapter();
         const error = { isAxiosError: true, message: 'dummy-secret', response: { status: 401, data: 'dummy-secret' }, config: { token: 'dummy-secret' } };

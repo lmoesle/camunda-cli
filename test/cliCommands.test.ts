@@ -26,7 +26,7 @@ describe('supported CLI commands', () => {
         const writeLine = jest.fn();
         const program = overrideExits(runtime === 'default'
             ? createDefaultCamundaCli({ homeDirectory: home, writeLine }) : createCamundaCli({}));
-        expect(program.commands.map((command) => command.name())).toEqual(['usertasks', 'usertask', 'add-variables', 'create-process-instance', 'api', 'process-instances', 'migration-monitor', 'migrate', 'create-migration-bundle', 'deploy', 'incident', 'incidents', 'add']);
+        expect(program.commands.map((command) => command.name())).toEqual(['usertasks', 'usertask', 'add-variables', 'create-process-instance', 'api', 'process-instances', 'duplicates', 'migration-monitor', 'migrate', 'create-migration-bundle', 'deploy', 'incident', 'incidents', 'add']);
         expect(program.commands.find((command) => command.name() === 'process-instances')!.commands.map((command) => command.name()))
             .toEqual(['get']);
         expect(program.commands.find((command) => command.name() === 'incident')!.commands.map((command) => command.name()))
@@ -92,6 +92,11 @@ const scenarios: {
         name: 'create-process-instance', args: ['create-process-instance', '--id', 'p', '--version', '-1', '--variables', '{}', '--profile', 'local'],
         dependencies: (createProcessInstance) => ({ createProcessInstanceInPort: { createProcessInstance } }),
         expected: { id: 'p', version: '-1', variables: '{}', profile: 'local' }, missingPort: 'CreateProcessInstanceInPort',
+    },
+    {
+        name: 'duplicates', args: ['duplicates', '--profile', 'local'],
+        dependencies: (findDuplicates) => ({ duplicatesInPort: { findDuplicates } }),
+        expected: { profile: 'local' }, missingPort: 'DuplicatesInPort',
     },
     {
         name: 'migration-monitor', args: ['migration-monitor', '--profile', 'local'],

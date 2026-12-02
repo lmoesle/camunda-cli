@@ -8,8 +8,10 @@ import {
 import { Configuration } from './generated/operate/configuration';
 
 type DispatchRequest = Pick<OperateRequest, 'operationId' | 'body'> & Partial<Pick<OperateRequest, 'pathArguments' | 'method' | 'path'>>;
+export type OperateResponseType = 'text' | 'arraybuffer';
 
-export function dispatchOperateRequest(http: AxiosInstance, basePath: string, token: string | undefined, request: DispatchRequest): AxiosPromise<unknown> {
+export function dispatchOperateRequest(http: AxiosInstance, basePath: string, token: string | undefined,
+    request: DispatchRequest, responseType: OperateResponseType = 'text'): AxiosPromise<unknown> {
     assertReadOnlyOperateDispatch(request);
     const configuration = new Configuration({ basePath, accessToken: token });
     // The generated serializer defaults an absent body to {}. Preserve the exact
@@ -27,7 +29,7 @@ export function dispatchOperateRequest(http: AxiosInstance, basePath: string, to
     const decisions = new DecisionInstanceApi(configuration, basePath, transport);
     const decisionDefinitions = new DecisionDefinitionApi(configuration, basePath, transport);
     const options: RawAxiosRequestConfig = {
-        timeout: 30000, maxRedirects: 0, responseType: 'text',
+        timeout: 30000, maxRedirects: 0, responseType,
         transformRequest: [(value: unknown) => value], transformResponse: [(value: unknown) => value],
     };
     function call<P>(method: (parameters: P, options?: RawAxiosRequestConfig) => AxiosPromise, parameters: Record<string, unknown>) {
