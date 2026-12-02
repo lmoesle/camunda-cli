@@ -41,6 +41,9 @@ import { ConsoleMigrationMonitorPresenter } from '../adapter/out/consoleMigratio
 import { GetProcessInstancesUseCase } from '../application/usecases/getProcessInstancesUseCase';
 import { AxiosProcessInstanceSearchAdapter } from '../adapter/out/axiosProcessInstanceSearchAdapter';
 import { ConsoleProcessInstancesPresenter } from '../adapter/out/consoleProcessInstancesPresenter';
+import { DuplicatesUseCase } from '../application/usecases/duplicatesUseCase';
+import { AxiosDuplicatesAdapter } from '../adapter/out/axiosDuplicatesAdapter';
+import { ConsoleDuplicatesPresenter } from '../adapter/out/consoleDuplicatesPresenter';
 
 export interface CamundaCliBootstrapOptions {
     writeLine?: (line: string) => void;
@@ -85,6 +88,8 @@ function createRuntime(options: CamundaCliBootstrapOptions, deferNotices: boolea
         listUserTasksInPort: new ListUserTasksUseCase(cache, new AxiosUserTaskAdapter(), new ConsoleUserTasksPresenter(writeLine)),
         completeUserTaskInPort: new CompleteUserTaskUseCase(cache, new AxiosUserTaskAdapter(), new ConsoleUserTasksPresenter(writeLine)),
         getProcessInstancesInPort: new GetProcessInstancesUseCase(cache, new AxiosProcessInstanceSearchAdapter(), new ConsoleProcessInstancesPresenter(writeLine)),
+        duplicatesInPort: new DuplicatesUseCase(cache, new AxiosDuplicatesAdapter(),
+            new ConsoleDuplicatesPresenter(writeLine, options.writeLine ? () => false : undefined)),
         addVariablesInPort: new AddVariablesUseCase(cache, new AxiosAddVariablesAdapter(), new ConsoleAddVariablesPresenter(writeLine, writeDiagnostic)),
         createProcessInstanceInPort: new CreateProcessInstanceUseCase(cache, new AxiosProcessInstanceAdapter(), new ConsoleProcessInstancePresenter(writeLine)),
         migrationMonitorInPort: new MigrationMonitorUseCase(cache, new AxiosMigrationMonitorAdapter(), new ConsoleMigrationMonitorPresenter(writeLine)),
@@ -102,7 +107,7 @@ function createRuntime(options: CamundaCliBootstrapOptions, deferNotices: boolea
     // Commander identifies the command before required-option checks and preAction.
     // Route startup diagnostics explicitly, without inspecting global process.argv.
     program.hook('preSubcommand', (_parent, command) => {
-        if (_parent === program) diagnosticCommand = ['usertasks', 'usertask', 'add-variables', 'create-process-instance', 'api', 'process-instances', 'incidents', 'incident', 'deploy', 'migrate', 'migration-monitor', 'create-migration-bundle'].includes(command.name());
+        if (_parent === program) diagnosticCommand = ['usertasks', 'usertask', 'add-variables', 'create-process-instance', 'api', 'process-instances', 'duplicates', 'incidents', 'incident', 'deploy', 'migrate', 'migration-monitor', 'create-migration-bundle'].includes(command.name());
         flushNotices();
     });
     if (deferNotices) {

@@ -13,6 +13,7 @@ import { CreateMigrationBundleCommand, CreateMigrationBundleInPort } from '../..
 import { OperateApiInPort } from '../../application/ports/in/operateApiInPort';
 import { MigrationMonitorCommand, MigrationMonitorInPort } from '../../application/ports/in/migrationMonitorInPort';
 import { GetProcessInstancesCommand, GetProcessInstancesInPort } from '../../application/ports/in/getProcessInstancesInPort';
+import { DuplicatesCommand, DuplicatesInPort } from '../../application/ports/in/duplicatesInPort';
 
 declare const CAMUNDA_CLI_VERSION: string | undefined;
 
@@ -24,6 +25,7 @@ export interface CamundaCliDependencies {
     listUserTasksInPort?: ListUserTasksInPort;
     completeUserTaskInPort?: CompleteUserTaskInPort;
     getProcessInstancesInPort?: GetProcessInstancesInPort;
+    duplicatesInPort?: DuplicatesInPort;
     addVariablesInPort?: AddVariablesInPort;
     createProcessInstanceInPort?: CreateProcessInstanceInPort;
     addProfileInPort?: AddProfileInPort;
@@ -120,6 +122,17 @@ export function createCamundaCli(dependencies: CamundaCliDependencies): Command 
         .action(async (options: GetProcessInstancesCommand) => {
             if (!dependencies.getProcessInstancesInPort) throw new Error('The process-instances get command requires a GetProcessInstancesInPort dependency.');
             await dependencies.getProcessInstancesInPort.getProcessInstances(options);
+        });
+
+    program.command('duplicates')
+        .description('Report ACTIVE instances with identical variables in the same deployed definition (read-only, Camunda 8.7)')
+        .requiredOption('--profile <name>', 'stored Operate profile name', (value: string) => {
+            if (!value.trim()) throw new InvalidArgumentError('The duplicates command requires a nonblank profile name.');
+            return value;
+        })
+        .action(async (options: DuplicatesCommand) => {
+            if (!dependencies.duplicatesInPort) throw new Error('The duplicates command requires a DuplicatesInPort dependency.');
+            await dependencies.duplicatesInPort.findDuplicates(options);
         });
 
     program.command('migration-monitor')

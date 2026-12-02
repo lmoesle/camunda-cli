@@ -36,7 +36,7 @@ camunda-cli add profile --name <name> --base-url <url> [options]
 | `--audience <audience>` | Optional gateway OAuth audience; also the legacy Operate fallback. |
 | `--operate-audience <audience>` | Optional Operate OAuth audience override. |
 | `--oauth-url <url>` | Optional OAuth token endpoint for client-credentials authentication. |
-| `--operate-url <url>` | Optional Operate service root; required by api, process-instances get, incidents, migration-monitor, and migrate. |
+| `--operate-url <url>` | Optional Operate service root; required by api, process-instances get, duplicates, incidents, migration-monitor, and migrate. |
 | `--zeebe-url <url>` | Optional stored Zeebe URL; current commands do not use it. |
 | `--no-auth` | Store `noAuth: true` to disable authentication. |
 
@@ -50,7 +50,7 @@ Cluster commands do not fall back to `--zeebe-url` or environment settings.
 
 - **OAuth:** Supply all three of `--client-id`, `--client-secret`, and `--oauth-url`; partial or blank configuration fails at use. SaaS gateway commands require an audience, normally `zeebe.camunda.io`; SaaS Operate also requires an audience, normally `operate.camunda.io`.
   For a shared SaaS migration profile, set **both** `--audience` and `--operate-audience` and grant access to both APIs. Self-Managed OAuth can omit audiences; incidents and Self-Managed migration use `--audience` when no Operate override is present.
-- **No authentication:** Set the JSON boolean `noAuth: true`, or create a profile with `--no-auth`, for deliberately unauthenticated services. This is **not the default C8Run configuration**. All cluster command families (`usertasks`, `usertask`, `add-variables`, `create-process-instance`, `api`, `process-instances get`, `incidents`, `migration-monitor`, `deploy`, `incident retry`, `migrate`) skip OAuth requests and send no authentication headers. Literal `true` overrides and ignores any retained OAuth settings, even partial or malformed ones. Required service URL validation still applies. Cookie and Basic authentication are not supported.
+- **No authentication:** Set the JSON boolean `noAuth: true`, or create a profile with `--no-auth`, for deliberately unauthenticated services. This is **not the default C8Run configuration**. All cluster command families (`usertasks`, `usertask`, `add-variables`, `create-process-instance`, `api`, `process-instances get`, `duplicates`, `incidents`, `migration-monitor`, `deploy`, `incident retry`, `migrate`) skip OAuth requests and send no authentication headers. Literal `true` overrides and ignores any retained OAuth settings, even partial or malformed ones. Required service URL validation still applies. Cookie and Basic authentication are not supported.
 - **Unchanged defaults:** `noAuth: false` or an omitted `noAuth` preserves existing authentication behavior. Usertasks, usertask completion, add-variables, create-process-instance, deploy, retry, and Self-Managed migrate can still omit all OAuth fields (including audiences) for intentionally unauthenticated services; Operate-only commands otherwise require OAuth.
 
 For deliberately unauthenticated local services, create and select a profile:
@@ -211,6 +211,35 @@ The optional `--filter` combines these selectors with **AND**:
 - `activity`: exact BPMN flow node ID; **requires `processDefinition`**. Matches
   currently ACTIVE flow nodes as indexed, not completed/terminated history.
 
+### duplicates
+
+```sh
+camunda-cli duplicates --profile local
+```
+
+Find groups of two or more visible **ACTIVE** Camunda 8.7 process instances,
+including instances with incidents, that have identical variables. The command
+compares instances only within the same deployed process definition, version,
+and tenant.
+
+- Compares case-sensitive names and full JSON values in the root and **ACTIVE**
+  element-local scopes. Ignores historical variables from completed or terminated
+  scopes. Active local scopes match by BPMN element ID and type, with variables
+  in the same scope kept together. Repeated scopes must have the same contents
+  and multiplicity, but their order does not matter.
+- Ignores JSON whitespace and object property order, but preserves array order,
+  value types, and exact numeric magnitude (`1` equals `1.0`, but a missing
+  variable does not equal `null`). Empty variable sets can match.
+- Prints one row per group with the BPMN process ID, version, tenant if present,
+  count, and a link for every exact instance key. Interactive terminals get
+  key-labelled links; redirected output and dumb terminals get full copyable
+  URLs based on the profile's `operateUrl`. The report never prints variable values.
+
+The command is read-only and uses indexed Operate data, not an atomic snapshot.
+Indexing delays or concurrent changes can affect findings. If a required read
+fails or data is inconsistent, the command fails without printing a partial
+report. Finding duplicates is not an error and does not change any instances.
+
 ### migration-monitor
 
 ```sh
@@ -345,6 +374,7 @@ Show command help or the installed CLI version.
 ```sh
 camunda-cli --help
 camunda-cli help deploy
+camunda-cli help duplicates
 camunda-cli process-instances get --help
 camunda-cli --version
 ```
