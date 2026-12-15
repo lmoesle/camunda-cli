@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { tmpdir } from 'node:os';
+import { devDependencies } from '../package.json';
 
 test('dist-only executable and library embed the spec and generated clients without source files or node_modules', async () => {
     const home = await mkdtemp(path.join(tmpdir(), 'cli-api-package-'));
@@ -64,6 +65,9 @@ test('dist-only executable and library embed the spec and generated clients with
         });
         expect(await readFile(path.join(output, 'operate-8.7/operate-openapi.yaml'), 'utf8'))
             .toBe(await readFile(path.resolve(__dirname, '../resources/operate-8.7/operate-openapi.yaml'), 'utf8'));
+        const readme = await readFile(path.join(output, 'operate-8.7/README.md'), 'utf8');
+        const documentedWrapperPin = readme.match(/`@openapitools\/openapi-generator-cli`[ \t]+\*\*([^*\r\n]+)\*\*/)?.[1];
+        expect(documentedWrapperPin).toBe(devDependencies['@openapitools/openapi-generator-cli']);
     } finally {
         await rm(home, { recursive: true, force: true });
     }
