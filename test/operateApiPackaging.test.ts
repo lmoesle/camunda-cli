@@ -14,6 +14,8 @@ test('dist-only executable and library embed the spec and generated clients with
             '--output-path', output, '--no-stats'], { cwd: path.resolve(__dirname, '..'), encoding: 'utf8', timeout: 30000 });
         expect(build.error).toBeUndefined();
         expect({ status: build.status, stderr: build.stderr }).toEqual({ status: 0, stderr: '' });
+        const bundledCli = await readFile(path.join(output, 'bin/camunda-cli.js'), 'utf8');
+        expect(bundledCli.startsWith('#!/usr/bin/env node\n')).toBe(true);
         const env = { ...process.env, HOME: home, USERPROFILE: home, NODE_PATH: '' };
         const executable = spawnSync(process.execPath, [path.join(output, 'bin/camunda-cli.js'), 'api', 'ls'], {
             cwd: home, env, encoding: 'utf8', timeout: 10000,
